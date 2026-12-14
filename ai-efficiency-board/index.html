@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="用可追溯的数据和可验证的流程推进 AI 办公自动化。">
+<title>AI 效率执行看板</title>
+<style>
+:root{--canvas:#f1f5f2;--paper:#fff;--surface:#f7faf8;--ink:#152e29;--muted:#526761;--line:#d7e3dd;--teal:#126752;--teal-light:#e2f1e9;--yellow:#f2d98e;--rail:#112d27;--shadow:0 10px 32px #1637290a}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}button,input,select,textarea{font:inherit}a{color:var(--teal);text-underline-offset:.22em}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #379c77;outline-offset:3px}.skip{position:fixed;top:0;left:12px;transform:translateY(-150%);z-index:7;background:white;padding:12px}.skip:focus{transform:none}
+.shell{min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr)}.rail{background:var(--rail);color:#f1f9f4;padding:28px 17px 24px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:30px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px;font-size:17px;font-weight:750}.mark{width:36px;height:36px;border-radius:11px;background:#bbebcf;color:#163c30;display:grid;place-items:center;font-size:14px;letter-spacing:.04em;flex:none}.rail nav{display:grid;gap:6px}.rail nav a{display:flex;align-items:center;gap:12px;border-radius:9px;color:#bcd3c8;text-decoration:none;padding:11px 12px;font-size:15px}.rail nav a:hover{background:#ffffff0b;color:white}.rail nav a[aria-current="page"]{background:#25493e;color:#f0fff6;font-weight:700}.nav-icon{width:18px;height:18px;display:inline-grid;place-items:center;flex:none;font-size:16px}.rail-footer{margin-top:auto;display:grid;gap:8px;padding:0 8px;color:#bcd3c8;font-size:13px}.rail-footer a{color:inherit;text-decoration:none;width:fit-content}.rail-footer a:hover{text-decoration:underline}
+main{min-width:0;width:100%;max-width:1570px;margin-inline:auto;padding:26px clamp(22px,3.5vw,56px) 60px}.topbar{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:24px}.scope{color:var(--muted);font-size:14px}.top-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.button{background:var(--paper);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 13px;font-size:14px;font-weight:650;min-height:40px}.button:hover{background:var(--teal-light)}.button.primary{background:var(--teal);border-color:var(--teal);color:#fff}.button.primary:hover{background:#0a5844}.button.flat{background:transparent}.button.small{padding:5px 9px;min-height:34px}
+.hero{background:#e2ede6;border:1px solid #d0e1d7;border-radius:16px;padding:24px 26px;display:grid;grid-template-columns:1fr minmax(150px,240px);gap:20px;align-items:center}.hero h1{margin:0 0 6px;font-size:clamp(31px,3.75vw,50px);letter-spacing:-.055em;line-height:1.15}.hero p{margin:0;color:#365d50;font-size:15px}.progress-side{padding-left:22px;border-left:1px solid #cadcd1}.progress-side span{color:#365d50;font-size:14px}.progress-value{font-size:34px;font-weight:780;letter-spacing:-.05em;line-height:1.1;margin:4px 0 8px}.progress-track{height:7px;border-radius:10px;background:#cbded2;overflow:hidden;margin-bottom:5px}.progress-fill{height:100%;background:#17775d;border-radius:10px;transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 24px}.stat{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--ink);min-height:78px}.stat:hover,.stat[aria-pressed=true]{border-color:#70aa94;background:#fbfffc}.stat strong{display:block;font-size:27px;line-height:1.1;margin-bottom:4px;font-variant-numeric:tabular-nums}.stat span{font-size:14px;color:var(--muted)}.stat.review strong{color:#9a5c0d}
+.content-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:0}.panel-header{padding:18px 18px 13px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.panel-header h2,.panel-header h3{margin:0;line-height:1.2;letter-spacing:-.02em}.panel-header h2{font-size:22px}.panel-header h3{font-size:17px}.panel-header span{color:var(--muted);font-size:13px;white-space:nowrap}.filters{display:grid;grid-template-columns:minmax(108px,1fr) minmax(105px,.6fr) minmax(105px,.6fr);gap:8px;padding:0 18px 13px}.field{min-width:0;width:100%;background:#f6f9f7;border:1px solid var(--line);border-radius:8px;padding:8px 9px;color:var(--ink);font-size:14px;min-height:40px}.field::placeholder{color:#647770}
+.group-title{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 18px;background:#edf4ef;border-block:1px solid #e1eae4;font-size:14px;color:#2c523f;font-weight:750}.group-title span{font-size:13px;font-weight:500;color:var(--muted)}.task-row{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) 78px;gap:9px;align-items:start;padding:11px 18px;border-bottom:1px solid #eaf0ec}.task-row:last-child{border-bottom:none}.task-row:hover{background:#fbfdfb}.tick{width:17px;height:17px;margin:5px 0 0;accent-color:var(--teal);cursor:pointer}.task-link{display:block;background:none;border:0;padding:0;text-align:left;color:var(--ink);font-weight:670;line-height:1.4;cursor:pointer}.task-link:hover{text-decoration:underline;text-underline-offset:3px}.task-row.done .task-link{color:#507369}.task-sub{display:flex;gap:6px 9px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:4px}.pill{border-radius:5px;padding:2px 6px;background:#e8f2eb;color:#315e4e;font-size:12px;white-space:nowrap}.pill.priority{background:#f8eed6;color:#784a0e}.pill.open{background:#fff0d5;color:#7d4f0b}.pill.reference{background:#eaf0f7;color:#3f5570}.status{border:0;background:#eff3f1;color:#496058;border-radius:6px;min-height:27px;font-size:12px;padding:3px 5px;width:100%}.status.active{background:#edf0db;color:#565b23}.status.blocked{background:#fff0d6;color:#7b4a0a}.status.done{background:#e1f2e8;color:#205c47}.side-stack{display:grid;gap:14px}.side-card{padding:15px 16px}.side-card h3{font-size:16px;margin:0 0 10px}.side-card p{font-size:14px;color:#3c5b50;margin:0 0 10px}.side-card p:last-child{margin-bottom:0}.question-list{list-style:none;margin:0;padding:0;display:grid;gap:11px}.question-list li{line-height:1.42;padding-bottom:9px;border-bottom:1px solid #e7eeea}.question-list li:last-child{padding-bottom:0;border:0}.question-list a{font-size:14px;font-weight:650;color:#264d40;text-decoration:none}.question-list a:hover{text-decoration:underline}.question-list small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.side-highlight{background:#f5efdc;border-color:#e9ddb9}.side-highlight h3{color:#523c19}.side-highlight p{color:#634e2d}.body-panel{padding:20px 22px;margin:20px 0}.body-panel h2{font-size:22px;line-height:1.25;margin:0 0 8px}.body-panel h3{font-size:17px;margin:0 0 6px}.body-panel p{margin:0 0 10px}.body-panel p:last-child{margin-bottom:0}.body-panel .hint{font-size:14px;color:var(--muted)}.pagehead{margin:5px 0 16px}.pagehead h1{margin:0 0 4px;font-size:clamp(30px,3.4vw,44px);letter-spacing:-.045em}.pagehead p{margin:0;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.info-card{padding:17px 18px}.info-card h3{margin:0 0 5px;font-size:18px}.info-card p{margin:5px 0;color:#35594c;font-size:15px}.info-card .meta{color:var(--muted);font-size:13px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}th,td{padding:10px 12px;vertical-align:top;border-bottom:1px solid #e1ebe4}th{background:#edf4ee;color:#35584a;white-space:nowrap}th:first-child,td:first-child{padding-left:12px}tr:last-child td{border:0}.template{background:#f4f8f5;border:1px solid var(--line);border-radius:8px;color:#284a3e;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,monospace}.empty{padding:24px 18px;color:var(--muted)}.footer{margin-top:18px;color:var(--muted);font-size:13px}.footer a{margin-left:8px}.tag-line{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.detail-list{margin:14px 0;display:grid;gap:12px}.detail-list dt{color:var(--muted);font-size:13px;font-weight:700}.detail-list dd{margin:2px 0 0}.detail-notes{width:100%;min-height:95px;resize:vertical}.detail-controls{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:14px}.detail-controls .field{max-width:180px}dialog{max-width:min(580px,calc(100vw - 32px));width:100%;color:var(--ink);padding:22px;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 80px #102c2850}dialog::backdrop{background:#13312973}.dialog-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.dialog-top h2{font-size:23px;line-height:1.3;margin:0}.toast{position:fixed;right:20px;bottom:18px;background:var(--rail);color:white;border-radius:9px;padding:9px 14px;z-index:4;font-size:14px}.toast:empty{display:none}[hidden]{display:none!important}
+@media(max-width:1080px){.shell{grid-template-columns:193px minmax(0,1fr)}.content-grid{grid-template-columns:minmax(0,1fr) 224px}}
+@media(max-width:880px){.shell{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;gap:15px;padding:15px 20px}.rail nav{display:flex;overflow-x:auto;gap:5px}.rail nav a{white-space:nowrap;padding:8px 9px}.brand{padding:0}.rail-footer{display:none}.content-grid{grid-template-columns:minmax(0,1fr) 240px}main{padding-top:18px}}
+@media(max-width:660px){.content-grid{grid-template-columns:1fr}.side-stack{grid-row:1;grid-template-columns:1fr 1fr}.hero{padding:18px;grid-template-columns:1fr}.progress-side{padding:9px 0 0;border-left:0;border-top:1px solid #cadcd1}.progress-value{font-size:27px}.stats{gap:7px;margin-bottom:14px}.stat{padding:10px;min-height:62px}.stat strong{font-size:22px}.stat span{font-size:12px}.topbar{margin-bottom:14px}main{padding-inline:13px}.cards{grid-template-columns:1fr}.filters,.panel-header,.group-title,.task-row{padding-left:12px;padding-right:12px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+@media(max-width:430px){.side-stack{grid-template-columns:1fr}.scope{max-width:115px}.top-actions{gap:4px}.top-actions .button{padding-inline:8px}.rail{padding-inline:13px}.nav-icon{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到看板内容</a>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><span class="mark" aria-hidden="true">AI</span><span>效率工作台</span></div>
+    <nav aria-label="看板导航">
+      <a href="#tasks" data-view="tasks"><span class="nav-icon" aria-hidden="true">▤</span>执行清单</a>
+      <a href="#workflow" data-view="workflow"><span class="nav-icon" aria-hidden="true">≋</span>工作流与模板</a>
+      <a href="#models" data-view="models"><span class="nav-icon" aria-hidden="true">◇</span>模型与工具</a>
+      <a href="#questions" data-view="questions"><span class="nav-icon" aria-hidden="true">◷</span>问题与证据</a>
+    </nav>
+    <div class="rail-footer"><span id="rail-scope">个人执行看板</span><a id="source-link" href="https://github.com/Rafe999/sunseeker-weekly-dashboard/tree/main/ai-efficiency-board" target="_blank" rel="noopener">GitHub 源码</a></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="topbar"><span id="workspace-label" class="scope">AI 办公试点</span><div class="top-actions"><button id="import" class="button">导入进度</button><button id="export" class="button">导出进度</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></div>
+    <section id="view-tasks" aria-labelledby="title">
+      <div class="hero">
+        <div><h1 id="title">AI 效率执行看板</h1><p id="subtitle">项目可交接，数据可追溯，流程可重复执行。</p></div>
+        <div class="progress-side"><span>整体完成度</span><div id="progress-value" class="progress-value">0%</div><div class="progress-track" role="progressbar" aria-label="整体完成度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill" class="progress-fill"></div></div><span id="progress-count"></span></div>
+      </div>
+      <div id="stats" class="stats" aria-label="任务统计"></div>
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-header"><h2>执行清单</h2><span id="shown" aria-live="polite"></span></div>
+          <div class="filters" aria-label="任务筛选">
+            <input id="query" class="field" type="search" placeholder="搜索任务、场景或交付物" aria-label="搜索任务">
+            <select id="phase" class="field" aria-label="筛选阶段"></select>
+            <select id="status-filter" class="field" aria-label="筛选状态"></select>
+          </div>
+          <div id="task-list"></div>
+        </section>
+        <aside class="side-stack">
+          <section class="panel side-card side-highlight"><h3>先跑通这一轮</h3><p id="next-action"></p><button class="button small" id="open-first">查看首个任务</button></section>
+          <section class="panel side-card"><h3>待核实</h3><ul id="quick-questions" class="question-list"></ul><a href="#questions">查看全部问题</a></section>
+        </aside>
+      </div>
+    </section>
+    <section id="view-workflow" hidden></section>
+    <section id="view-models" hidden></section>
+    <section id="view-questions" hidden></section>
+    <footer class="footer">任务状态与备注保存在当前浏览器。换设备前可导出进度，在新设备导入。<a href="https://github.com/Rafe999/sunseeker-weekly-dashboard/tree/main/ai-efficiency-board" target="_blank" rel="noopener">GitHub 源码</a></footer>
+  </main>
+</div>
+<dialog id="task-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-top"><h2 id="dialog-title"></h2><button class="button small" id="close-dialog">关闭</button></div>
+  <div id="detail-tags" class="tag-line"></div>
+  <dl id="detail-body" class="detail-list"></dl>
+  <label for="detail-notes">个人备注</label><textarea id="detail-notes" class="field detail-notes" maxlength="1200" placeholder="记录确认结果、证据链接或下一步"></textarea>
+  <div class="detail-controls"><select id="detail-status" class="field" aria-label="任务状态"></select><button id="save-detail" class="button primary">保存进度</button></div>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+
+<script id="private-data" type="application/json">null</script>
+<script>
+"use strict";
+
+const task = (id, phase, title, category, priority, due, input, steps, output, check, depends = "") =>
+  ({ id, phase, title, category, priority, due, input, steps, output, check, depends });
+
+const core = {
+  edition: "AI 办公通用版",
+  subtitle: "把工作记录变成可追溯的证据，把高频任务做成可重复执行的流程。",
+  next: "并行推进项目索引和飞书只读申请。用上一期已审核周报测试从数据到成稿的完整链路。",
+  phases: [
+    { id: "foundation", name: "第一阶段 · 建项目并试跑", date: "第 1 周" },
+    { id: "repeat", name: "第二阶段 · 留痕与复跑", date: "第 2–3 周" },
+    { id: "scale", name: "第三阶段 · 上线与扩展", date: "第 4 周起" }
+  ],
+  tasks: [
+    task("index","foundation","建立项目文件夹、索引和任务清单","连续性","P0","第 1 周","最近一次正式交付物和对应源文件","在已授权的 C 盘目录或共享盘建项目文件夹。先用 Chat 定大纲、数据口径、交付和验收。在同一项目开 Work，把 TASKS.md 和 PROJECT_INDEX.md 交给它。","PROJECT_INDEX.md、TASKS.md、DECISIONS.md","新开任务能通过索引打开正确版本、答出当前进度及缺口。"),
+    task("cli","foundation","确认飞书只读权限与管理员","飞书","P0","第 1 周","企业飞书账号、一个试点群或文档","确定连接途径、管理员和获批来源。验证实际运行身份与可访问范围，记录错误提示。","连接验证记录：身份、来源、时间、结果","读取一条可定位的原消息；明确应用身份、用户身份和读取权限。"),
+    task("weekly","foundation","用已审核周报测一轮输入到成稿","数据与报表","P0","第 1 周","原始导出、周报历史版本、目标与字段说明","先按同一周期整理数据，复算各渠道及合计。让 AI 输出异常、证据和下一步草稿。","首份可核对周报；源表位置、失败原因和总耗时","销售额、销量、广告费用及比率与源表可对上；缺字段有明确提示。","项目索引"),
+    task("event","foundation","建立工作事项台账","工作记录","P0","第 1 周","一个已处理或正在跟进的业务事项","按时间归集原消息与附件链接，标明事件、影响、动作、负责人、状态和下一时间点。未知字段标为待确认。","单条可追踪事项","能按关键词复原经过；从结论可以打开原证据，未确认原因有标记。"),
+    task("digest","repeat","从指定飞书来源生成私有日报","飞书","P0","第 2 周","已授权来源、事项台账、日报模板","只读取试点来源的新增消息，按消息 ID 去重并保留原链。连续三天生成草稿，筛出本人相关事项。失败时先保留处理位置，再从上次成功处继续。","三份日报草稿和一份来源覆盖核对表","无重复、无无关事项，日期、负责人、下一步与来源能核对。","飞书只读权限、事项台账"),
+    task("handoff","repeat","测试新 Work 和跨项目交接","连续性","P0","第 2 周","项目索引、任务清单、决策记录、小样本共享目录","用新任务打开项目入口；再用另一工作区读取共享入口。记录每次能读到的版本和权限。","交接抽测结果","半开任务、最新结果、待补项都能定位；仅授权目录可读。","项目索引"),
+    task("logic","repeat","固定计算口径并换一周期复跑","数据与报表","P0","第 2 周","两期导出、指标定义、数据范围","确立字段、分母和异常规则。用公式或脚本计算，用 AI 解释波动和输出行动建议。","可重复使用的报表模板、抽核结果","新一期源文件可以替换；关键数对账一致；人工复核也计时。","首份周报"),
+    task("ad","repeat","试跑一次广告调整前后复盘","数据与报表","P1","第 3 周","广告调整日志、可比时段数据、业务目标与预算边界","明确计划、实际操作和观察窗口。对比花费、转化、产出，列出活动、售价、缺货等干扰因素。","广告复盘草稿与下一次回看日期","重要差异可定位到源数据；财务口径或回看窗口缺失时列出待补证据。"),
+    task("browser","repeat","录制一个公开网页采集 SOP","工具验证","P1","第 3 周","两条公开商品或资料页、预期字段","人工走一轮，通过截图标清入口、字段、异常和证据保存方式，再让 AI 复跑。把浏览器独立运行作为验证项。","网页 SOP、公开样本和失败记录","页面字段、链接、时间和对象身份可核对；失败原因可复现。"),
+    task("models-test","repeat","用同样样本测试执行与复核模型","工具验证","P1","第 3 周","字段整理、数据复核、创意各一份样本","用轻量模型跑执行，用高推理模型拆解异常或复核。记录耗时、重跑、人工更改和成本。","三类样本的评估表","以同一输入和验收项比较；遇到缺源数据先补输入再升级档位。"),
+    task("release","scale","让周报和飞书汇总按周期使用","上线","P0","第 4 周","两期周报试跑、三天日报、运行记录","确认运行时间、数据截止点、审核人和故障处理方式。先产出个人草稿，逐周看维护成本。","上线清单和两周验收记录","关键数与源表一致，节省时间按人工审核完成计；可回看每次执行情况。","两期周报与飞书试跑"),
+    task("parallel","scale","试跑执行者 + 独立复核者","多模型","P2","稳定后","两个在输入明确时可独立执行的子任务","先人工分配任务。复核者从源资料查关键数据、逻辑与缺失证据。记录额度中断、重复产出和人工协调耗时。","是否引入调度器的试验记录","分别给出可复现结果；对照单模型的总耗时和最终差错。","可重复工作流"),
+    task("creative","scale","验证创意模型对复盘或内容的增益","多模型","P2","按需","一份同口径数据包或创意 brief","相同输入生成多个可执行假设或表达方向；人工挑选并核对业务约束。","两版结果与采用项","对照修改时间、有效思路与所需核查；核算升级订阅是否值得。")
+  ],
+  questions: [
+    { id:"scope",title:"飞书能读到哪些来源？",owner:"管理员 / 试点负责人",status:"优先确认",answer:"确认可用连接方式、具体运行身份、授权群和文档、历史范围、消息原链及截图访问。先用一条实测记录验证。",reason:"授权决定实际覆盖范围。日报只统计已验证的来源。"},
+    { id:"identity",title:"读消息、写文档、发群消息是否分别授权？",owner:"管理员 / 使用人",status:"优先确认",answer:"分别验证读、写、发送，以及发送显示的是应用还是用户。首轮个人草稿验收加人工确认。",reason:"建好连接和取得某项写入权限是独立事项。"},
+    { id:"memory",title:"Plus、Pro、dot 和 DeepSeek 的可读范围是什么？",owner:"项目负责人",status:"需实测",answer:"挑同一份授权索引，用新对话、新项目和另一运行环境各测试一次。记录可读源、更新时间及失败情况。",reason:"拿到索引后，模型仍需能打开源文件。跨项目记忆适合作为辅助入口。"},
+    { id:"model",title:"Sol、Astra 与 Flash 对应哪个档位或工具？",owner:"工具使用人",status:"需实测",answer:"记录工具页面实际显示的名称、模式、配额与价格。固定样本测试轻量执行和深度复核。",reason:"口头叫法可能来自不同产品或版本。用界面和实际表现确定选型。"},
+    { id:"browser-access",title:"独立浏览器能否稳定执行固定步骤？",owner:"工具使用人",status:"需实测",answer:"确认工具准确名称、来源和部署方式。以公开样本复查商品、价格、时间、库存、失败信号。",reason:"浏览器能操作页面和工作流稳定交付需要分别验证。"},
+    { id:"cost",title:"怎样判断多买一个工具值得？",owner:"项目负责人",status:"待量化",answer:"先记录现有工具成本、等待时间、重跑和人工复核时间。用同一任务对比上线前后总耗时与错误率。",reason:"用每周净节省时间和交付质量决定是否续费。"}
+  ],
+  evidence: [],
+  examples: [
+    ["经营数据","渠道导出、广告文件、目标与指标定义","数据周报、异常与行动。公式或脚本计算，保留源表位置。"],
+    ["工作进展","飞书获批消息、文件原链、事项台账","每日简报、周行动清单、年终可检索的事件经过。"],
+    ["交付规则","项目索引、任务清单、变更与决策","新 Work 可接手，跨项目有明确的读取入口与版本。"]
+  ],
+  project: "业务项目名称",
+  source: null
+};
+
+const privateData = JSON.parse(document.querySelector("#private-data").textContent);
+const config = privateData ? { ...core, ...privateData, tasks: core.tasks.map(item => ({ ...item, ...(privateData.taskOverrides?.[item.id] || {}) })) } : core;
+const states = { todo:"待开始", active:"进行中", blocked:"待确认", done:"已完成" };
+const views = ["tasks","workflow","models","questions"];
+const storageKey = privateData ? "ai-ops-board-private-v1" : "ai-ops-board-public-v1";
+const byId = id => document.getElementById(id);
+const stateFor = id => progress[id]?.status || "todo";
+const taskById = id => config.tasks.find(item => item.id === id);
+const questionById = id => config.questions.find(item => item.id === id);
+let progress = {};
+let activeTask = null;
+let toastTimer;
+
+function node(tag,text,cls) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (cls) element.className = cls;
+  return element;
+}
+
+function noteStatus(message) {
+  byId("toast").textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { byId("toast").textContent = ""; }, 4200);
+}
+
+function parseProgress(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("格式无效");
+  return Object.fromEntries(Object.entries(raw).filter(([id, record]) => taskById(id) && record && Object.hasOwn(states, record.status))
+    .map(([id, record]) => [id, { status:record.status, notes: typeof record.notes === "string" ? record.notes.slice(0,1200) : "" }]));
+}
+
+try {
+  progress = parseProgress(JSON.parse(localStorage.getItem(storageKey) || "{}"));
+} catch (_) {
+  noteStatus("本地进度暂不可读取，可以从备份导入。");
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+    return true;
+  } catch (_) {
+    noteStatus("浏览器暂无法存储，当前进度可通过导出保留。");
+    return false;
+  }
+}
+
+function changeState(id, status, notes = progress[id]?.notes || "") {
+  progress[id] = { status, notes };
+  const persisted = saveProgress();
+  renderTasks();
+  return persisted;
+}
+
+function option(value,label) {
+  const item = node("option",label);
+  item.value = value;
+  return item;
+}
+
+function statusOptions() {
+  return Object.entries(states).map(([value,label]) => option(value,label));
+}
+
+function renderStats() {
+  const count = (value) => config.tasks.filter(item => stateFor(item.id) === value).length;
+  const finished = count("done");
+  const total = config.tasks.length;
+  const progressPercent = Math.round(finished / total * 100);
+  byId("progress-value").textContent = progressPercent + "%";
+  byId("progress-fill").style.width = progressPercent + "%";
+  document.querySelector("[role=progressbar]").setAttribute("aria-valuenow",progressPercent);
+  byId("progress-count").textContent = `${finished} / ${total} 项已完成`;
+  const cards = [["", "全部任务", total],["active","进行中",count("active")],["blocked","待确认",count("blocked")],["done","已完成",finished]];
+  byId("stats").replaceChildren(...cards.map(([value,label,n]) => {
+    const button = node("button",undefined,"stat"+(value==="blocked"?" review":""));
+    button.type = "button";
+    button.setAttribute("aria-pressed",String(byId("status-filter").value === value));
+    button.append(node("strong",String(n)),node("span",label));
+    button.addEventListener("click",() => { byId("status-filter").value = value; renderTasks(); });
+    return button;
+  }));
+}
+
+function renderTasks() {
+  renderStats();
+  const term = byId("query").value.trim().toLowerCase();
+  const phase = byId("phase").value;
+  const status = byId("status-filter").value;
+  const matches = config.tasks.filter(item =>
+    (!phase || item.phase === phase) && (!status || stateFor(item.id) === status) &&
+    (!term || [item.title,item.category,item.output,item.steps,item.check].join(" ").toLowerCase().includes(term))
+  );
+  byId("shown").textContent = `${matches.length} 项`;
+  const list = byId("task-list");
+  list.replaceChildren();
+  if (!matches.length) {
+    list.append(node("div","当前筛选下没有任务。","empty"));
+    return;
+  }
+  for (const group of config.phases) {
+    const tasks = matches.filter(item => item.phase === group.id);
+    if (!tasks.length) continue;
+    const title = node("div",undefined,"group-title");
+    title.append(node("strong",group.name),node("span",group.date));
+    list.append(title);
+    for (const item of tasks) list.append(renderTask(item));
+  }
+}
+
+function renderTask(item) {
+  const status = stateFor(item.id);
+  const row = node("div",undefined,"task-row " + status);
+  row.dataset.taskId = item.id;
+  const check = node("input",undefined,"tick");
+  check.type = "checkbox";
+  check.checked = status === "done";
+  check.setAttribute("aria-label","完成 " + item.title);
+  check.addEventListener("change",() => {
+    changeState(item.id, check.checked ? "done" : "todo");
+    document.querySelector(`[data-task-id="${item.id}"] .tick`)?.focus();
+  });
+  const info = node("div");
+  const title = node("button",item.title,"task-link");
+  title.addEventListener("click",() => openTask(item.id));
+  const sub = node("div",undefined,"task-sub");
+  sub.append(node("span",item.priority,"pill priority"),node("span",item.category),node("span",item.due));
+  if (progress[item.id]?.notes) sub.append(node("span","有备注","pill"));
+  info.append(title,sub);
+  const select = node("select",undefined,"status "+status);
+  select.setAttribute("aria-label",item.title+"状态");
+  select.append(...statusOptions());
+  select.value = status;
+  select.addEventListener("change",() => {
+    changeState(item.id, select.value);
+    document.querySelector(`[data-task-id="${item.id}"] .status`)?.focus();
+  });
+  row.append(check,info,select);
+  return row;
+}
+
+function openTask(id) {
+  const item = taskById(id);
+  if (!item) return;
+  activeTask = id;
+  byId("dialog-title").textContent = item.title;
+  byId("detail-tags").replaceChildren(node("span",item.priority,"pill priority"),node("span",item.category,"pill"),node("span",item.due,"pill"));
+  const fields = [["输入", item.input],["怎么做",item.steps],["交付物",item.output],["验收标准",item.check]];
+  if (item.depends) fields.push(["前置条件",item.depends]);
+  byId("detail-body").replaceChildren(...fields.map(([label,value]) => {
+    const div = node("div");
+    div.append(node("dt",label),node("dd",value));
+    return div;
+  }));
+  byId("detail-status").value = stateFor(id);
+  byId("detail-notes").value = progress[id]?.notes || "";
+  byId("task-dialog").showModal();
+  byId("close-dialog").focus();
+}
+
+function useView() {
+  const [raw, target] = location.hash.slice(1).split("/");
+  const view = views.includes(raw) ? raw : "tasks";
+  for (const id of views) byId("view-"+id).hidden = view !== id;
+  for (const link of document.querySelectorAll("[data-view]")) {
+    if (link.dataset.view === view) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  if (target && questionById(target)) {
+    byId("q-"+target)?.scrollIntoView({block:"center"});
+    byId("q-"+target)?.focus({preventScroll:true});
+  } else if (raw && raw !== "main") {
+    window.scrollTo(0,0);
+  }
+}
+
+function pageHead(title,body) {
+  const wrapper = node("header",undefined,"pagehead");
+  wrapper.append(node("h1",title), node("p",body));
+  return wrapper;
+}
+
+function infoCard(title,body,meta) {
+  const card = node("article",undefined,"panel info-card");
+  card.append(node("h3",title),node("p",body));
+  if (meta) card.append(node("p",meta,"meta"));
+  return card;
+}
+
+function panel(title,body) {
+  const item = node("section",undefined,"panel body-panel");
+  item.append(node("h2",title));
+  if (body) item.append(node("p",body));
+  return item;
+}
+
+function table(headers,rows) {
+  const wrap = node("div",undefined,"table-wrap");
+  const element = node("table");
+  const head = element.createTHead().insertRow();
+  for (const label of headers) {
+    const th = node("th",label);
+    th.scope = "col";
+    head.append(th);
+  }
+  const body = element.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const label of row) tr.append(node("td",label));
+  }
+  wrap.append(element);
+  return wrap;
+}
+
+function template(title,body) {
+  const p = panel(title);
+  const button = node("button","复制 Markdown","button small");
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(body); noteStatus("已复制模板。"); }
+    catch (_) { noteStatus("浏览器未允许复制，可选中文本手动复制。"); }
+  });
+  p.append(button,node("pre",body,"template"));
+  return p;
+}
+
+function renderWorkflow() {
+  const wrapper = byId("view-workflow");
+  wrapper.replaceChildren(pageHead("工作流与模板","经营数据和工作记录各自保留原始来源，最后在周报和年终复盘里汇合。"));
+  const sources = panel("源数据怎么进来");
+  sources.append(table(["内容","权威来源","沉淀的交付"],config.examples));
+  const cards = node("div",undefined,"cards");
+  cards.append(
+    infoCard("先规划，再执行","大型交付先定结论、数据范围和验收规则。Chat 产出清单，Work 读写已授权的目录并更新进展。小改动可以继续原任务。","可先复用现成模板或可信的 GitHub 开源项目，确认授权和维护状态。"),
+    infoCard("跨项目靠索引交接","PROJECT_INDEX.md 指向当期主表、数据周期、版本与更新人。DECISIONS.md 记录为什么调整、差异如何处理。新 Work 优先读取这两份文件。","DeepSeek 控制器或其他模型也用同一份授权共享入口来接手。"),
+    infoCard("从飞书聊天追到原证据","获批群或文档 → 读取新增记录 → 去重并保留原链 → 提取事项 → 人工确认 → 汇入周报。截图、作者或权限取不到就标缺口。","日报筛自己负责的事项，经营数字回到平台导出核实。"),
+    infoCard("复盘验证数字和结论","把事实、推断和待核实项写清。让复核者重新加载源表，复算关键数，核对口径、比较期与业务动作。","每次交付记录交付时间、人工耗时、需要补的数据和下一步。")
+  );
+  const indexText = [
+    "# PROJECT_INDEX",`项目：${config.project}`,"负责人：","当前交付目标：","统计范围与时区：","最近更新：",
+    "## 权威数据入口","- 文件或链接｜用处｜周期｜版本｜更新人｜读取权限",
+    "## 任务和决策","- TASKS.md：交付顺序、验收、待补数据","- DECISIONS.md：决定、原因、证据、待验证项",
+    "## 当前交接","- 已完成：","- 进行中：","- 受阻和待补证据：","- 下一步："
+  ].join("\n");
+  const eventsText = [
+    "# 工作事项记录","- 事项 ID：","- 发生时间／记录时间：","- 业务对象与渠道：","- 事实与影响：","- 原消息／源表／截图链接：",
+    "- 已采取动作：","- 负责人和确认状态：","- 当前状态：","- 下一步／截止时间：","- 未核实原因或缺失证据："
+  ].join("\n");
+  const taskText = [
+    "# 交给 Work 的任务","目标：","背景与已确定规则：","输入与允许读取的来源：","执行步骤：","异常和需要反馈的缺失字段：",
+    "交付文件与格式：","验收样例及复核方式：","人工确认事项：","结束时更新：TASKS.md / PROJECT_INDEX.md / DECISIONS.md"
+  ].join("\n");
+  wrapper.append(sources,cards,template("项目索引模板",indexText),template("工作事项模板",eventsText),template("Work 任务交接模板",taskText));
+}
+
+function renderModels() {
+  const target = byId("view-models");
+  target.replaceChildren(pageHead("模型与工具","用任务类型分配模型，把选型、自动化工具和日常执行流程分开测试。"));
+  const roles = panel("分工建议");
+  roles.append(table(["环节","默认入口","验收"],[
+    ["规划 / 讨论","Chat｜一份背景、一份范围、一个交付目标","任务清单、依赖项、口径和验收都明确"],
+    ["文件执行 / 合表","Work / Codex｜读取源表、生成交付","执行通过样本检查，产物和日志可追溯"],
+    ["稳定重复项","Sol / Flash 类轻量执行｜给完整流程","按指定字段输出，标记异常，留原链"],
+    ["异常 / 独立复核","高推理档｜Astra 等口头名称待核实","用原始数据重算，输出差异与证据"],
+    ["跨项目找信息","dot + 索引，或控制器读取授权入口","找到最新文件、来源和未决项"],
+    ["创意 / 复盘假设","可比较 Gemini 等创意模型","同一 brief 下的可采用思路与修改时间"]
+  ]));
+  const tools = node("div",undefined,"cards");
+  tools.append(
+    infoCard("飞书 CLI / 连接器","用于读取授权消息或文档。运行身份、能读什么、能否创建文档或发送消息都分别核实。","先只读一处来源，再扩展。"),
+    infoCard("DeepSeek Harness / DSP Bot","调度器把明确任务分给执行、写代码、构图和复核等角色。各角色都读取版本明确的输入。","先验证单流程和两角色交接，再决定是否接控制器。"),
+    infoCard("WorkBuddy / DeepSeek Flash","适合拿流程做低成本样本对比。基准样本可用字段整理、标签归类、日报初稿。","核实准确工具名、版本、额度和归属。"),
+    infoCard("EgoLite / 独立浏览器","用公开页面测试独立运行、固定步骤和字段追溯。照着已跑通的截图或录屏操作。","按访问权限验证；页面状态不确定时记录失败。"),
+    infoCard("订阅判断","把 Gemini、DeepSeek 和现有工具放进一张成本表，比较每次合格交付的耗时和修改量。","具体套餐、额度与独立计量以实际账号为准。"),
+    infoCard("升级模型的条件","输入和验收明确，轻量执行依旧解释不了异常或多次不能通过复核，再用高推理档。","源数据缺失、权限错误和定义冲突先在源头解决。")
+  );
+  target.append(roles,tools);
+}
+
+function renderQuestions() {
+  const target = byId("view-questions");
+  target.replaceChildren(pageHead("问题与证据","记录试点依赖和待核实的工具说法，后续按实际证据更新。"));
+  const list = node("div",undefined,"cards");
+  for (const q of config.questions) {
+    const card = infoCard(q.title,q.answer,"跟进角色 · "+q.owner);
+    card.id = "q-"+q.id;
+    card.tabIndex = -1;
+    card.append(node("span",q.status,"pill open"),node("p",q.reason));
+    list.append(card);
+  }
+  target.append(list);
+  if (config.evidence.length) {
+    const e = panel("原始记录核对","以下是录音逐字稿中的演示与讨论，能分别作为试点依据和待验证项。");
+    e.append(table(["录音位置","现场记录","执行含义"],config.evidence));
+    if (config.source) {
+      const source = node("a","打开分享纪要及原始记录");
+      source.href = config.source;
+      source.target = "_blank";
+      source.rel = "noopener";
+      e.append(source);
+    }
+    target.append(e);
+  }
+}
+
+function downloadProgress() {
+  const record = { version:1, exportedAt:new Date().toISOString(), progress };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:"application/json"}));
+  const link = node("a");
+  link.href = url;
+  link.download = "ai-efficiency-progress.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  noteStatus("已导出任务状态和备注。");
+}
+
+byId("workspace-label").textContent = config.edition;
+byId("subtitle").textContent = config.subtitle;
+byId("next-action").textContent = config.next;
+byId("open-first").addEventListener("click",() => {
+  const first = config.tasks.find(item => stateFor(item.id) !== "done") || config.tasks[0];
+  openTask(first.id);
+});
+for (const q of config.questions.slice(0,3)) {
+  const entry = node("li");
+  const link = node("a",q.title);
+  link.href = "#questions/"+q.id;
+  entry.append(link,node("small",q.status));
+  byId("quick-questions").append(entry);
+}
+byId("phase").append(option("","全部阶段"),...config.phases.map(p=>option(p.id,p.name)));
+byId("status-filter").append(option("","全部状态"),...statusOptions());
+byId("detail-status").append(...statusOptions());
+byId("query").addEventListener("input",renderTasks);
+byId("phase").addEventListener("change",renderTasks);
+byId("status-filter").addEventListener("change",renderTasks);
+byId("close-dialog").addEventListener("click",() => byId("task-dialog").close());
+byId("save-detail").addEventListener("click",() => {
+  const ok = changeState(activeTask,byId("detail-status").value,byId("detail-notes").value.trim());
+  byId("task-dialog").close();
+  if (ok) noteStatus("已保存任务进度。");
+  document.querySelector(`[data-task-id="${activeTask}"] .task-link`)?.focus();
+});
+byId("import").addEventListener("click",() => byId("import-file").click());
+byId("export").addEventListener("click",downloadProgress);
+byId("import-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 180000) throw new Error("文件过大");
+    const data = JSON.parse(await file.text());
+    if (data.version !== 1) throw new Error("版本不匹配");
+    const validated = parseProgress(data.progress);
+    const count = Object.keys(validated).length;
+    if (!count) throw new Error("没有匹配任务");
+    if (!window.confirm(`导入 ${count} 项进度？对应任务的本地状态和备注会被覆盖。`)) return;
+    progress = { ...progress, ...validated };
+    const ok = saveProgress();
+    renderTasks();
+    if (ok) noteStatus(`已导入 ${count} 项进度。`);
+  } catch (_) {
+    noteStatus("无法导入。请选用本看板导出的进度 JSON。");
+  } finally { event.target.value = ""; }
+});
+window.addEventListener("hashchange",useView);
+renderWorkflow();
+renderModels();
+renderQuestions();
+renderTasks();
+useView();
+</script>
+</body>
+</html>
